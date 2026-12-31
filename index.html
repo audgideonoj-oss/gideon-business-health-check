@@ -2544,6 +2544,85 @@ async function requestService(serviceName, servicePrice) {
     );
   }
 }
+async function verifyPaymentOnReturn() {
+
+  const params = new URLSearchParams(window.location.search);
+
+  const reference =
+    params.get("reference") || params.get("trxref");
+
+  if (!reference) {
+    return;
+  }
+
+  try {
+
+    alert("Please wait while we verify your payment securely.");
+
+    const response = await fetch(
+      "https://gideon-business-health-check.onrender.com/api/payments/verify/" +
+      encodeURIComponent(reference)
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.status) {
+      throw new Error(
+        data.message || "Payment verification was unsuccessful."
+      );
+    }
+
+    // Remove the payment reference from the browser address.
+    window.history.replaceState(
+      {},
+      document.title,
+      window.location.pathname + window.location.hash
+    );
+
+    const amountNaira = Number(data.amount) / 100;
+
+    const message =
+      `Hello Aud. Gideon OJ.\n\n` +
+      `My payment has been successfully verified.\n\n` +
+      `Name: ${data.clientName}\n` +
+      `Email: ${data.clientEmail}\n` +
+      `Business: ${data.businessName}\n` +
+      `Service: ${data.service}\n` +
+      `Amount: ₦${amountNaira.toLocaleString()}\n` +
+      `Health Score: ${data.healthScore ?? "Not available"}\n` +
+      `Status: ${data.healthStatus ?? "Not available"}\n` +
+      `Priority Area: ${data.priorityArea ?? "Not available"}\n` +
+      `Payment Reference: ${data.reference}`;
+
+    alert(
+      "Payment successfully verified!\n\n" +
+      "Your payment has been confirmed. Thank you for choosing Gideon Business Health Check."
+    );
+
+    window.location.href =
+      "https://wa.me/2347065905343?text=" +
+      encodeURIComponent(message);
+
+  } catch (error) {
+
+    console.error("Payment verification error:", error);
+
+    alert(
+      error.message ||
+      "We could not verify your payment at this time. Please try again."
+    );
+  }
+}
+
+// Check automatically when the page loads.
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    verifyPaymentOnReturn
+  );
+} else {
+  verifyPaymentOnReturn();
+}
 
 function downloadReport() {
 
