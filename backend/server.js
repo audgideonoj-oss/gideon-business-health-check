@@ -41,6 +41,27 @@ app.get("/", (req, res) => {
         message: "Gideon Business Health Check payment server is running."
     });
 });
+const db = require("./db");
+
+app.get("/api/health/database", async (req, res) => {
+    try {
+        await db.query("SELECT 1");
+
+        res.json({
+            status: true,
+            database: "connected",
+            message: "Database connection successful."
+        });
+    } catch (error) {
+        console.error("Database health check failed:", error.message);
+
+        res.status(500).json({
+            status: false,
+            database: "disconnected",
+            message: "Database connection failed."
+        });
+    }
+});
 
 app.use("/api/payments", paymentLimiter);
 app.use("/api/payments", paymentRoutes);
