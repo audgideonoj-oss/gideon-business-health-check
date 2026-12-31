@@ -266,15 +266,20 @@ router.get(
                 });
             }
 
-            return res.json({
-                status: true,
-                message: "Payment successfully verified.",
-                reference,
-                service: payment.service_name,
-                amount: Number(payment.amount_kobo),
-                currency: "NGN"
-            });
-
+         return res.json({
+    status: true,
+    message: "Payment successfully verified.",
+    reference,
+    clientName: payment.client_name,
+    clientEmail: payment.client_email,
+    businessName: payment.business_name,
+    service: payment.service_name,
+    amount: Number(payment.amount_kobo),
+    currency: "NGN",
+    healthScore: payment.health_score,
+    healthStatus: payment.health_status,
+    priorityArea: payment.priority_area
+});
         } catch (error) {
             console.error(
                 "Payment verification error:",
