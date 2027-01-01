@@ -229,20 +229,40 @@ router.get(
                 transaction.customer?.email?.toLowerCase();
 
             if (
-                !response.data.status ||
-                transaction.status !== "success" ||
-                transaction.reference !== reference ||
-                Number(transaction.amount) !== Number(payment.amount_kobo) ||
-                transaction.currency !== "NGN" ||
-                !customerEmail ||
-                customerEmail !== payment.client_email.toLowerCase()
-            ) {
-                return res.status(400).json({
-                    status: false,
-                    message: "Payment could not be verified."
-                });
-            }
+    !response.data.status ||
+    transaction.reference !== reference ||
+    Number(transaction.amount) !== Number(payment.amount_kobo) ||
+    transaction.currency !== "NGN" ||
+    !customerEmail ||
+    customerEmail !== payment.client_email.toLowerCase()
+) {
+    return res.status(400).json({
+        status: false,
+        message: "Payment details could not be verified."
+    });
+}
 
+// Handle unsuccessful Paystack transactions.
+if (transaction.status !== "success") {
+
+    if (transaction.status === "failed") {
+        await pool.query(
+            `UPDATE payments
+             SET payment_status = 'failed'
+             WHERE reference = $1
+             AND payment_status = 'pending'`,
+            [reference]
+        );
+    }
+
+    return res.status(400).json({
+        status: false,
+        paymentStatus: transaction.status,
+        message: transaction.status === "failed"
+            ? "Payment was declined or unsuccessful."
+            : "Payment has not been completed successfully."
+    });
+}
             // Update only if this transaction has not already
             // been verified with a different transaction ID.
             const updateResult = await pool.query(
