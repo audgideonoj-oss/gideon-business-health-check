@@ -63,7 +63,8 @@ app.get("/api/health/database", async (req, res) => {
     }
 });
 
-app.use("/api/payments", paymentLimiter);
+app.use("/api/payments/initialize", paymentLimiter);
+app.use("/api/payments/verify", paymentLimiter);
 app.use("/api/payments", paymentRoutes);
 
 app.listen(PORT, () => {
